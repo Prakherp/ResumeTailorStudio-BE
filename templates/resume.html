@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ resume.header.name }} - Resume</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 10pt 30pt 18pt 30pt;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 8pt;
+      line-height: 10pt;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Screen preview wrapper mimics exact A4 @page box */
+    @media screen {
+      body {
+        width: 595.28pt;
+        min-height: 841.89pt;
+        padding: 10pt 30pt 18pt 30pt;
+        margin: 0 auto;
+        position: relative;
+      }
+      body.show-page-guide::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 823.89pt;
+        border-top: 1px dashed rgba(220, 38, 38, 0.55);
+        pointer-events: none;
+      }
+    }
+
+    @media print {
+      body {
+        width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+    }
+
+    a {
+      color: #000000;
+      text-decoration: underline;
+      text-decoration-thickness: 0.5pt;
+      text-underline-offset: 1.2pt;
+    }
+
+    .header-name {
+      text-align: center;
+      font-size: 18pt;
+      font-weight: 400;
+      line-height: 20pt;
+      margin: 0 0 1.5pt 0;
+      letter-spacing: 0.1pt;
+    }
+
+    .header-contact {
+      text-align: center;
+      font-size: 7pt;
+      font-weight: 400;
+      line-height: 9pt;
+      margin: 0 0 3.5pt 0;
+    }
+
+    .section {
+      margin: 0;
+      padding: 0;
+    }
+
+    .section-title {
+      font-size: 10pt;
+      font-weight: 700;
+      line-height: 11.2pt;
+      margin: 5pt 0 2.5pt 0;
+      padding-bottom: 1.5pt;
+      border-bottom: 0.8pt solid #000000;
+    }
+
+    .section-summary .section-title {
+      margin-top: 2pt;
+    }
+
+    .summary-text {
+      margin: 0;
+      font-size: 8pt;
+      line-height: 10pt;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 9pt;
+      line-height: 10.5pt;
+      margin-top: 3pt;
+      margin-bottom: 1.5pt;
+    }
+
+    .entry-header.sub-role {
+      margin-top: 6pt;
+      padding-left: 5pt;
+    }
+
+    .entry-header.edu-entry {
+      margin-top: 2.5pt;
+      margin-bottom: 0.5pt;
+    }
+
+    .entry-header.edu-entry + .edu-subline + .entry-header.edu-entry {
+      margin-top: 4.5pt;
+    }
+
+    .entry-header.lead-entry {
+      margin-top: 6pt;
+    }
+
+    .entry-header.lead-entry.first-entry {
+      margin-top: 3pt;
+    }
+
+    .entry-header.proj-entry {
+      margin-top: 6pt;
+    }
+
+    .entry-header.proj-entry.first-entry {
+      margin-top: 3pt;
+    }
+
+    .entry-left {
+      font-weight: 700;
+    }
+
+    .entry-role-italic {
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .entry-date {
+      font-weight: 700;
+      white-space: nowrap;
+      margin-left: 8pt;
+    }
+
+    .project-link {
+      text-decoration: none;
+      color: #000000;
+    }
+
+    .project-link .proj-title {
+      font-size: 9pt;
+      font-weight: 700;
+    }
+
+    .project-link .proj-sep {
+      font-size: 10pt;
+      font-weight: 400;
+    }
+
+    .project-link .proj-label {
+      font-size: 9pt;
+      font-weight: 400;
+      text-decoration: underline;
+      text-decoration-thickness: 0.5pt;
+      text-underline-offset: 1.2pt;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .bullet-item {
+      margin: 0;
+      padding-left: 5.2pt;
+      text-indent: -5.2pt;
+      font-size: 8pt;
+      line-height: 10pt;
+    }
+
+    .edu-subline {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 8pt;
+      line-height: 9.5pt;
+      margin-bottom: 1pt;
+    }
+
+    .edu-degree {
+      font-style: italic;
+    }
+
+    .edu-gpa {
+      font-style: normal;
+    }
+
+    .edu-location {
+      font-style: italic;
+      white-space: nowrap;
+      margin-left: 8pt;
+    }
+  </style>
+</head>
+<body class="{{ 'show-page-guide' if show_page_guide else '' }}">
+  <div id="resume-root">
+    <h1 class="header-name">{{ resume.header.name }}</h1>
+    <div class="header-contact">
+      <span>{{ resume.header.phone }}</span>
+      {% if resume.header.email %}
+        <span> | </span><a href="mailto:{{ resume.header.email }}">{{ resume.header.email }}</a>
+      {% endif %}
+      {% for link in resume.header.links if link.enabled %}
+        <span> | </span><a href="{{ link.url }}">{{ link.label }}</a>
+      {% endfor %}
+    </div>
+
+    {% if resume.section_visibility.summary %}
+    <section class="section section-summary">
+      <div class="section-title">{{ resume.section_titles.summary }}</div>
+      <p class="summary-text" data-measure-id="summary">{{ format_rich_text(resume.summary) | safe }}</p>
+    </section>
+    {% endif %}
+
+    {% if resume.section_visibility.experience %}
+    {% set active_roles = resume.experience | selectattr("enabled") | list %}
+    {% if active_roles %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.experience }}</div>
+      {% for role in active_roles %}
+        <div class="entry-header {{ 'sub-role' if not role.company else '' }}">
+          <div class="entry-left">
+            {% if role.company %}
+              <span>{{ role.company }} |</span><span class="entry-role-italic"> {{ role.title }}</span>
+            {% else %}
+              <span class="entry-role-italic">{{ role.title }}</span>
+            {% endif %}
+          </div>
+          <div class="entry-date">{{ role.date_range }}</div>
+        </div>
+        <ul class="bullet-list">
+          {% for bullet in role.bullets if bullet.enabled %}
+            <li class="bullet-item" data-measure-id="{{ bullet.id }}">• {{ format_rich_text(bullet.text) | safe }}</li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if resume.section_visibility.skills %}
+    {% set active_skills = resume.skills | selectattr("enabled") | list %}
+    {% if active_skills %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.skills }}</div>
+      <ul class="bullet-list">
+        {% for skill in active_skills %}
+          <li class="bullet-item" data-measure-id="{{ skill.id }}">• <strong>{{ skill.category }}:</strong> {{ format_rich_text(skill.items) | safe }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if resume.section_visibility.projects %}
+    {% set active_projects = resume.projects | selectattr("enabled") | list %}
+    {% if active_projects %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.projects }}</div>
+      {% for proj in active_projects %}
+        <div class="entry-header proj-entry {{ 'first-entry' if loop.first else '' }}">
+          <div class="entry-left">
+            {% if proj.link_url %}
+              <a class="project-link" href="{{ proj.link_url }}"><span class="proj-title">{{ proj.title }}</span>{% if proj.link_label %}<span class="proj-sep"> | </span><span class="proj-label">{{ proj.link_label }}</span>{% endif %}</a>
+            {% else %}
+              <span class="proj-title">{{ proj.title }}</span>{% if proj.link_label %}<span class="proj-sep"> |</span> <span>{{ proj.link_label }}</span>{% endif %}
+            {% endif %}
+          </div>
+          <div class="entry-date">{{ proj.date_range }}</div>
+        </div>
+        <ul class="bullet-list">
+          {% for bullet in proj.bullets if bullet.enabled %}
+            <li class="bullet-item" data-measure-id="{{ bullet.id }}">• {{ format_rich_text(bullet.text) | safe }}</li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if resume.section_visibility.education %}
+    {% set active_edu = resume.education | selectattr("enabled") | list %}
+    {% if active_edu %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.education }}</div>
+      {% for edu in active_edu %}
+        <div class="entry-header edu-entry">
+          <div class="entry-left">{{ edu.institution }}</div>
+          <div class="entry-date">{{ edu.date_range }}</div>
+        </div>
+        <div class="edu-subline">
+          <div>
+            <span class="edu-degree">{{ edu.degree }}</span>{% if edu.gpa %}<span class="edu-gpa"> {{ edu.gpa }}</span>{% endif %}
+          </div>
+          {% if edu.location %}
+            <div class="edu-location">{{ edu.location }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if resume.section_visibility.achievements %}
+    {% set active_ach = resume.achievements | selectattr("enabled") | list %}
+    {% if active_ach %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.achievements }}</div>
+      <ul class="bullet-list">
+        {% for ach in active_ach %}
+          <li class="bullet-item" data-measure-id="{{ ach.id }}">• {{ format_rich_text(ach.text) | safe }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {% if resume.section_visibility.leadership %}
+    {% set active_lead = resume.leadership | selectattr("enabled") | list %}
+    {% if active_lead %}
+    <section class="section">
+      <div class="section-title">{{ resume.section_titles.leadership }}</div>
+      {% for lead in active_lead %}
+        <div class="entry-header lead-entry {{ 'first-entry' if loop.first else '' }}">
+          <div class="entry-left">
+            <span>{{ lead.organization }} |</span><span class="entry-role-italic"> {{ lead.role }}</span>
+          </div>
+          <div class="entry-date">{{ lead.date_range }}</div>
+        </div>
+        <ul class="bullet-list">
+          {% for bullet in lead.bullets if bullet.enabled %}
+            <li class="bullet-item" data-measure-id="{{ bullet.id }}">• {{ format_rich_text(bullet.text) | safe }}</li>
+          {% endfor %}
+        </ul>
+      {% endfor %}
+    </section>
+    {% endif %}
+    {% endif %}
+  </div>
+</body>
+</html>
+
