@@ -49,9 +49,15 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="Resume Tailoring Studio API", version="1.0.0", lifespan=lifespan)
 
+frontend_origins = [
+    origin.strip().rstrip("/")
+    for origin in os.getenv("FRONTEND_URL", "http://localhost:5173").split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[os.getenv("FRONTEND_URL")],
+    allow_origins=frontend_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

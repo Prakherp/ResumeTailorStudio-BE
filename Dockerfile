@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-# System fonts (Liberation Serif = Times New Roman metrics) + Playwright deps
+# Liberation Serif matches Times New Roman metrics on Linux so 1-page wrapping stays identical
 RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-liberation \
     && rm -rf /var/lib/apt/lists/*

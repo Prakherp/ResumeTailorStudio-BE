@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,7 +11,7 @@ from .models import ResumeData, VariantCreateRequest, VariantDocument, VariantSu
 from .seed_data import build_initial_master_resume
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("DATA_DIR", str(BASE_DIR / "data")))
 MASTER_PATH = DATA_DIR / "master.json"
 VARIANTS_DIR = DATA_DIR / "variants"
 

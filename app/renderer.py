@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import html
+import os
 import re
 from pathlib import Path
 from typing import Optional
@@ -58,17 +59,23 @@ class PdfRendererService:
             if self._browser is not None:
                 return
             self._playwright = await async_playwright().start()
-            try:
+            channel = os.getenv("PLAYWRIGHT_CHANNEL")
+            launch_kwargs = {
+                "headless": True,
+                "args": ["--no-sandbox", "--disable-gpu"],
+                "timeout": 15000,
+            }
+            if channel:
                 self._browser = await self._playwright.chromium.launch(
-                    channel="chrome",
-                    headless=True,
-                    args=["--no-sandbox", "--disable-gpu"],
+                    channel=channel, **launch_kwargs
                 )
-            except Exception:
-                self._browser = await self._playwright.chromium.launch(
-                    headless=True,
-                    args=["--no-sandbox", "--disable-gpu"],
-                )
+            else:
+                try:
+                    self._browser = await self._playwright.chromium.launch(**launch_kwargs)
+                except Exception:
+                    self._browser = await self._playwright.chromium.launch(
+                        channel="chrome", **launch_kwargs
+                    )
 
     async def shutdown(self) -> None:
         async with self._lock:
